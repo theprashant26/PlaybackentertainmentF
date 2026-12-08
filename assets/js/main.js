@@ -177,11 +177,13 @@
     const img = $('img', lb);
     img.src = a.getAttribute('href');
     img.alt = $('img', a)?.alt || '';
-    $('figcaption', lb).textContent = `${lbIndex + 1} / ${lbItems.length}`;
+    const cap = a.dataset.caption;
+    $('figcaption', lb).textContent = `${cap ? cap + ' · ' : ''}${lbIndex + 1} / ${lbItems.length}`;
   };
   const lbOpen = (a) => {
     lastFocus = a;
-    lbItems = $$('[data-lightbox]', a.closest('[data-gallery]') || document);
+    // only the photos visible under the current gallery tab
+    lbItems = $$('[data-lightbox]', a.closest('[data-gallery]') || document).filter(el => !el.hidden);
     lbShow(lbItems.indexOf(a));
     lb.hidden = false;
     requestAnimationFrame(() => lb.classList.add('is-open'));
@@ -231,7 +233,7 @@
     const section = group.closest('section');
     const countEl = section ? $('[data-filter-count]', section) : null;
     const empty = section ? $('.empty-state', section) : null;
-    const shareable = !grid.closest('.work');
+    const shareable = !grid.closest('.work') && !grid.hasAttribute('data-noshare');
     const apply = (key, push, animate = true) => {
       if (!chips.some(c => c.dataset.filter === key)) key = 'all';
       chips.forEach(c => { const on = c.dataset.filter === key; c.classList.toggle('is-active', on); c.setAttribute('aria-pressed', String(on)); });

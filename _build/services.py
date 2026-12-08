@@ -1,7 +1,8 @@
 """Service division pages and specialised service pages (handover sections 12–15)."""
 from core import (page, phero, shead, icon_card, img_card, steps, faq, faq_schema, gallery, vgrid, chips, checklist,
-                  cta_band, enquiry_form, btn, esc)
-from data import SITE, DIVISIONS, PROJECT_BY_SLUG, project_images, wa_link, SUPPORTING
+                  cta_band, enquiry_form, btn, esc, draft_note, sk_lines, gallery_placeholder)
+from data import (SITE, DIVISIONS, PROJECT_BY_SLUG, project_images, wa_link, SUPPORTING, PREVIEW, PACKAGES,
+                  SERVICE_CLIENTS)
 
 def imgs_from(*slugs, per=3):
     out = []
@@ -58,7 +59,8 @@ S['photography'] = dict(
            ('bi-heart-pulse-fill', 'Healthcare Photography', "Doctors' portraits, hospital facilities, healthcare teams, medical events, and permitted professional healthcare photography.", 'medical-conference-management/', 'See Healthcare Work')],
     card_images=['assets/img/work/studio-portrait-interior-shoots/01-sm.webp', 'assets/img/work/product-commercial-photography/01-sm.webp',
                  'assets/img/portrait-fashion.webp', 'assets/img/work/nse-emerge-listing/01-sm.webp', 'assets/img/work/apccsm-medical-workshop/01-sm.webp'],
-    gallery=imgs_from('nse-emerge-listing', 'product-commercial-photography', 'first-birthday-shoot', 'apccsm-medical-workshop', 'northern-india-polo-championship', 'stage-performance-shoot', per=2),
+    gallery=imgs_from('nse-emerge-listing', 'studio-portrait-interior-shoots', 'apccsm-medical-workshop', 'northern-india-polo-championship',
+                      'stage-performance-shoot', 'product-commercial-photography', 'first-birthday-shoot', per=3),
     process=PHOTO_PROCESS, process_title='Photography Production <span class="serif grad-text">Process.</span>',
     cta=('Book a Photography Shoot', 'Photography'),
     faqs=[('Do you travel outside Delhi NCR for shoots?', 'Yes. We are based in Ghaziabad and work across Delhi NCR and North India, and we can plan assignments in other locations depending on the scope.'),
@@ -168,7 +170,8 @@ S['video-production'] = dict(
            ('bi-chat-quote-fill', 'Interviews &amp; Testimonials', 'Doctor interviews, client testimonials, leadership messages, employee interviews, and educational conversations.', 'promotional-videos/', 'Explore Interviews'),
            ('bi-mortarboard-fill', 'Educational &amp; Training Videos', 'Training programs, professional lectures, online learning, webinars, and educational course videos.', 'corporate-films/', 'See Training Films'),
            ('bi-phone-fill', 'Reels &amp; Short-Form Content', 'Instagram Reels, YouTube Shorts, LinkedIn videos, promotional clips, and social media content.', 'promotional-videos/', 'Explore Reels'),
-           ('bi-scissors', 'Video Editing &amp; Post-Production', 'Video editing, color correction, audio refinement, subtitles, motion graphics, and versioning for different platforms.', 'video-editing/', 'Explore Editing')],
+           ('bi-scissors', 'Video Editing &amp; Post-Production', 'Video editing, color correction, audio refinement, subtitles, motion graphics, and versioning for different platforms.', 'video-editing/', 'Explore Editing'),
+           ('bi-mic-fill', 'Podcast Production', 'Video and audio podcasts with multi-camera recording, clear sound, editing, and short clips for social media.', 'podcast-production/', 'Explore Podcasts')],
     videos=['dOcs6BJY2QE', 'L6uL6tO5wFY', 'eKAqUBHCgos', 'z51spm2RWTw', '3YBUpojm99g', 'XKGHE9YKoiY'],
     process=VIDEO_PROCESS, process_title='Our Production <span class="serif grad-text">Process.</span>',
     cta=('Start Your Video Project', 'Videography & Film Production'),
@@ -272,6 +275,33 @@ S['promotional-videos'] = dict(
     faqs=[('Can you produce a batch of reels in one shoot?', 'Yes. We plan several reels and short videos for a single shoot day to make content production efficient.'),
           ('We are nervous on camera. Can you help?', 'Absolutely. We prepare questions in advance, keep the setup relaxed and guide speakers throughout the interview.')],
     related=['social-media-marketing', 'healthcare-digital-marketing', 'video-editing'],
+)
+
+S['podcast-production'] = dict(
+    div='video', seo='Podcast Production in Delhi NCR | Video & Audio Podcasts | Playback',
+    meta='Video and audio podcast production in Delhi NCR: multi-camera recording, clear sound, editing, short clips and publishing support by Playback.',
+    h1='Podcast <span class="serif grad-text">Production</span>', sub='Video and audio podcasts, recorded and edited to a professional standard.',
+    image='assets/img/interview.webp',
+    intro=['Playback produces video and audio podcasts for brands, business leaders, doctors, institutions and creators. We arrange the cameras, microphones and lighting, record each conversation, then edit every episode and prepare it for YouTube, Spotify and social media.',
+           'Our team brings years of studio and multi-camera television production experience to every recording, so conversations look and sound professional, whether we record at your office, at a hired studio or at an event.'],
+    included=['Video podcasts (multi-camera)', 'Audio-only podcasts', 'Professional microphones &amp; sound', 'Lighting &amp; set arrangement',
+              'Episode editing &amp; sound cleanup', 'Short clips for Reels &amp; Shorts', 'Thumbnails, titles &amp; intro graphics', 'Publishing support for YouTube &amp; Spotify'],
+    cards=[('bi-mic-fill', 'Recording', 'Clear sound and steady, well-lit multi-camera video for every host and guest.'),
+           ('bi-scissors', 'Editing', 'Tight edits, sound cleanup, graphics and captions for every episode.'),
+           ('bi-phone-fill', 'Clips &amp; promotion', 'Short vertical clips from each episode for Instagram, YouTube Shorts and LinkedIn.')],
+    videos=['sF65eXM30aE', 'SMiSt3EFImM', 'kWEsJZ8CEuk'],
+    draft_gallery='Photos from your podcast shoots will be added here from the admin panel.',
+    process=[('Plan', 'Format, topics, guests, episode length and where the podcast will be published.'),
+             ('Set Up', 'Location, cameras, microphones, lighting and backdrop arranged.'),
+             ('Record', 'Our crew records the conversation and monitors sound throughout.'),
+             ('Edit', 'Episode edit, sound cleanup, graphics, captions and short clips.'),
+             ('Publish', 'Final files, thumbnails and titles ready for every platform.')],
+    cta=('Plan Your Podcast', 'Podcast Production'),
+    faqs=[('Do we need our own studio?', 'No. We can set up at your office, a meeting room or a hired studio, and we bring the cameras, microphones and lights.'),
+          ('Can you record several episodes in one day?', 'Yes. Recording a batch of episodes in a single session is the most efficient way to produce a podcast series.'),
+          ('Do you make short clips for social media?', 'Yes. We cut short vertical clips from each episode for Instagram Reels, YouTube Shorts and LinkedIn.'),
+          ('Can you help us publish the podcast?', 'Yes. We prepare thumbnails, titles and descriptions, and can help you set up and publish on YouTube and podcast platforms.')],
+    related=['promotional-videos', 'video-editing', 'social-media-marketing'],
 )
 
 # ---------------------------------------------------------------------------
@@ -433,7 +463,8 @@ S['event-management'] = dict(
            ('bi-broadcast-pin', 'Live Streaming &amp; Webinars', 'Multi-camera streaming, webinar production, hybrid conferences and lecture recording.', 'live-streaming/', 'Explore Live Streaming')],
     card_images=['assets/img/work/commvault-partner-summit/01-sm.webp', 'assets/img/work/apccsm-medical-workshop/01-sm.webp', 'assets/img/stage-spiral.webp',
                  'assets/img/work/exhibition-stalls-sponsor-booths/01-sm.webp', 'assets/img/work/azad-bhawan-seminar/04-sm.webp'],
-    gallery=imgs_from('commvault-partner-summit', 'tata-time-to-do-big-forum', 'exhibition-stalls-sponsor-booths', 'hcl-domino-jams', 'tata-milestones-2023', 'apccsm-medical-workshop', per=2),
+    gallery=imgs_from('commvault-partner-summit', 'tata-time-to-do-big-forum', 'hcl-domino-jams', 'cloud-service-providers-symposium',
+                      'apccsm-medical-workshop', 'exhibition-stalls-sponsor-booths', 'tata-milestones-2023', per=3),
     process=EVENT_PROCESS, process_title='Production <span class="serif grad-text">Workflow.</span>',
     cta=('Request an Event Proposal', 'Corporate Events'),
     faqs=[('Do you manage the complete event or individual services?', 'Both. We can manage the complete production or provide specific services such as AV, stalls, branding, photography or streaming.'),
@@ -616,6 +647,49 @@ def _project_cards(slugs):
     from pages import project_card
     return '<div class="pgrid pgrid--4">' + ''.join(project_card(PROJECT_BY_SLUG[s]) for s in slugs) + '</div>'
 
+def _packages(slug, d):
+    """Packages / rate card (client, Dec 2026). Content comes from PACKAGES (later the admin panel).
+    Without content the preview shows a draft of the design and the live site leaves the section out."""
+    pk = PACKAGES.get(slug) or {}
+    tiers, draft = pk.get('tiers'), ''
+    if not tiers:
+        if not PREVIEW:
+            return ''
+        tiers = [{'name': n, 'featured': i == 1} for i, n in enumerate(['Essential', 'Professional', 'Premium'])]
+        draft = draft_note('Packages, starting prices and the rate card PDF will be added from the admin panel.')
+    quote = 'get-a-quote/?service=' + d['key']
+    cards = []
+    for t in tiers:
+        if t.get('price'):
+            cost = f'<span class="pkg__price">{esc(t["price"])}</span>' + (f'<small>{esc(t["unit"])}</small>' if t.get('unit') else '')
+        else:
+            cost = '<span class="pkg__price pkg__price--tbd">&#8377; XX,XXX</span><small>per project</small>'
+        feats = checklist([esc(f) for f in t['features']]) if t.get('features') else f'<div class="pkg__sk">{sk_lines(5)}</div>'
+        featured = t.get('featured')
+        cards.append(f'''<article class="pkg{' pkg--featured' if featured else ''} reveal">
+            {'<span class="pkg__tag">Most popular</span>' if featured else ''}
+            <h3 class="pkg__name">{esc(t['name'])}</h3>
+            <p class="pkg__from">Starting from</p>
+            <p class="pkg__cost">{cost}</p>
+            {feats}
+            {btn('Get This Package', quote, 'grad' if featured else 'dark')}
+          </article>''')
+    if pk.get('pdf'):
+        pdf = btn('Download Rate Card (PDF)', pk['pdf'], 'ghost', 'bi-file-earmark-text-fill', attrs=' download')
+    elif draft:
+        pdf = '<span class="btn-x btn-ghost is-disabled" aria-disabled="true">Download Rate Card (PDF) <span class="ico"><i class="bi bi-file-earmark-text-fill"></i></span></span>'
+    else:
+        pdf = ''
+    note = esc(pk['note']) if pk.get('note') else 'Prices are indicative starting points. Every project is different, so your final quote depends on your requirements.'
+    return f'''    <section class="section svc-packages">
+      <div class="container-x">
+        {shead('Packages', 'Packages &amp; <span class="serif grad-text">pricing.</span>', 'Choose a starting point. We tailor every package to your event, shoot or campaign.')}
+        {draft}
+        <div class="pkgs">{''.join(cards)}</div>
+        <div class="pkgs__foot reveal"><p><i class="bi bi-info-circle"></i> {note}</p>{pdf}</div>
+      </div>
+    </section>'''
+
 def render_service(slug):
     s = S[slug]
     d = DIV_BY_KEY[s['div']]
@@ -638,7 +712,7 @@ def render_service(slug):
         side = '<aside class="glass glance reveal"><h2 class="glance__h">At a glance</h2><ul class="glance__facts">' + ''.join(
             f'<li><span class="icon-tile xs"><i class="bi {i}"></i></span><div><b>{a}</b><small>{b}</small></div></li>' for i, a, b in facts) + '</ul>' + \
             f'<a href="#enquire" class="btn-x btn-grad mt-3">{cta_label} <span class="ico"><i class="bi bi-arrow-down-right"></i></span></a></aside>'
-    out.append(f'''    <section class="section svc-intro">
+    intro_section = f'''    <section class="section svc-intro">
       <div class="container-x">
         <div class="split split--intro">
           <div class="prose-lead">
@@ -648,7 +722,11 @@ def render_service(slug):
           {side}
         </div>
       </div>
-    </section>''')
+    </section>'''
+    # Client feedback: on division pages the services come first (they matter most on phones),
+    # the introduction follows them.
+    if not is_div:
+        out.append(intro_section)
 
     # Main services / features
     if is_div:
@@ -665,6 +743,7 @@ def render_service(slug):
         {grid}
       </div>
     </section>''')
+        out.append(intro_section)
     else:
         if s.get('included_title'):
             out.append(f'''    <section class="section svc-included">
@@ -710,12 +789,27 @@ def render_service(slug):
       </div>
     </section>''')
 
-    # Gallery
+    # Clients we have worked with (client feedback: show the companies behind the work)
+    from pages import logos_marquee
+    out.append(f'''    <section class="section clients-strip svc-clients">
+      <div class="container-x">{shead('Our clients', 'Organisations that <span class="serif grad-text">trust us.</span>')}</div>
+      {logos_marquee(SERVICE_CLIENTS.get(slug))}
+    </section>''')
+
+    # Gallery: filter tabs by kind of work, each photo captioned with its project
     if s.get('gallery'):
         out.append(f'''    <section class="section svc-gallery">
       <div class="container-x">
-        {shead('Gallery', 'A look at our <span class="serif grad-text">work.</span>', 'Selected photographs from real Playback assignments. Tap any image to view it larger.')}
-        {gallery(s['gallery'], NAME.get(slug, 'Playback') + ' photograph')}
+        {shead('Gallery', 'A look at our <span class="serif grad-text">work.</span>', 'Selected photographs from real Playback assignments. Choose a category, or tap any image to view it larger.')}
+        {gallery(s['gallery'], NAME.get(slug, 'Playback') + ' photograph', captions=True)}
+      </div>
+    </section>''')
+    elif s.get('draft_gallery') and PREVIEW:
+        out.append(f'''    <section class="section svc-gallery">
+      <div class="container-x">
+        {shead('Gallery', 'A look at our <span class="serif grad-text">work.</span>')}
+        {draft_note(s['draft_gallery'])}
+        {gallery_placeholder(6)}
       </div>
     </section>''')
 
@@ -745,6 +839,8 @@ def render_service(slug):
         {steps(s['process'])}
       </div>
     </section>''')
+
+    out.append(_packages(slug, d))
 
     # FAQs
     if s.get('faqs'):

@@ -55,17 +55,16 @@ ABOUT_MENU = [
 ]
 WORK_MENU = [
     ('All Projects', 'portfolio/'),
+    ('Events & Conferences', 'portfolio/?category=events'),
     ('Photography Portfolio', 'portfolio/?category=photography'),
     ('Films & Video Portfolio', 'portfolio/?category=video'),
     ('Digital Marketing Projects', 'portfolio/?category=digital'),
-    ('Events & Conferences', 'portfolio/?category=events'),
     ('Exhibition & AV Projects', 'portfolio/?category=av'),
     ('Video Showreel', 'showreel/'),
     ('Clients & Testimonials', 'clients-testimonials/'),
 ]
 CAREER_MENU = [
     ('Careers at Playback', 'careers/'),
-    ('Current Job Openings', 'careers/#openings'),
     ('Apply for a Job', 'careers/#apply'),
     ('Join Our Freelancer Network', 'freelancers/'),
 ]
@@ -145,7 +144,7 @@ def mobile_menu():
     for d in DIVISIONS:
         inner = li(d['all'], d['slug'] + '/') + ''.join(li(n, s + '/') for s, n in d['subs'])
         services += _mm_group('mm-' + d['key'], esc(d['name'] if d['key'] != 'events' else 'Event Management'), d['slug'] + '/', inner, 2)
-    careers = li('Careers', 'careers/') + li('Current Openings', 'careers/#openings') + li('Freelancer Registration', 'freelancers/')
+    careers = li('Careers', 'careers/') + li('Apply for a Job', 'careers/#apply') + li('Freelancer Registration', 'freelancers/')
     return f'''  <div class="mobile-menu" id="mobile-menu" aria-hidden="true">
     <nav class="mm" aria-label="Mobile">
       <ul class="mm__list">
@@ -171,7 +170,7 @@ def footer():
           ('Blog', 'blog/'), ('Join Our Team', 'careers/'), ('Contact Us', 'contact-us/')]
     media = [('Photography', 'photography/'), ('Corporate Photography', 'corporate-photography/'), ('Video Production', 'video-production/'),
              ('Corporate Films', 'corporate-films/'), ('Advertising Films', 'advertising-films/'), ('Video Editing', 'video-editing/'),
-             ('Digital Marketing', 'digital-marketing/'), ('SEO Services', 'seo-services/'), ('Website Development', 'website-development/')]
+             ('Podcast Production', 'podcast-production/'), ('Digital Marketing', 'digital-marketing/'), ('SEO Services', 'seo-services/'), ('Website Development', 'website-development/')]
     events = [('Event Management', 'event-management/'), ('Corporate Events', 'corporate-events/'), ('Medical Conferences', 'medical-conference-management/'),
               ('AV Production', 'audio-visual-production/'), ('Exhibition Stalls', 'exhibition-stalls-branding/'), ('Live Streaming', 'live-streaming/'),
               ('Event Branding', 'exhibition-stalls-branding/')]
@@ -182,17 +181,17 @@ def footer():
       <div class="footer__grid">
         <div class="footer__about">
           <a href="~/" class="brand"><img decoding="async" src="~/assets/img/logo-mark.webp" alt="" width="37" height="40"><span class="brand__text"><b>Playback</b><small>Media &amp; Events Hub</small></span></a>
-          <p>A professional photography, videography, digital marketing, and event management company based in Delhi NCR.</p>
+          <p>A professional event management, photography, videography, and digital marketing company based in Delhi NCR.</p>
           <p class="footer__tag serif grad-text">{esc(SITE['tagline'])}</p>
           <div class="socials">{socials}</div>
         </div>
         <div><h2 class="footer__h">Quick Links</h2><ul>{col(ql)}</ul></div>
-        <div><h2 class="footer__h">Media &amp; Digital</h2><ul>{col(media)}</ul></div>
         <div><h2 class="footer__h">Events &amp; Production</h2><ul>{col(events)}</ul></div>
+        <div><h2 class="footer__h">Media &amp; Digital</h2><ul>{col(media)}</ul></div>
         <div class="footer__contact">
           <h2 class="footer__h">Contact</h2>
           <ul>
-            <li><b>{esc(SITE['name'])}</b><br>{esc(SITE['location'])}</li>
+            <li><b>{esc(SITE['name'])}</b><br><a href="{SITE['maps_url']}" target="_blank" rel="noopener">{esc(SITE['address'])}</a></li>
             <li><a href="tel:{SITE['phone1_tel']}">{SITE['phone1_disp']}</a></li>
             <li><a href="tel:{SITE['phone2_tel']}">{SITE['phone2_disp']}</a></li>
             <li><a href="mailto:{SITE['email']}">{SITE['email']}</a></li>
@@ -427,13 +426,48 @@ def faq_schema(items):
     return {'@context': 'https://schema.org', '@type': 'FAQPage',
             'mainEntity': [{'@type': 'Question', 'name': strip(q), 'acceptedAnswer': {'@type': 'Answer', 'text': strip(a)}} for q, a in items]}
 
-def gallery(images_sm, alt_prefix='Project photograph', limit=None):
+_gallery_n = [0]
+
+# ---------------------------------------------------------------------------
+# Draft sections (client, Dec 2026): designs that are ready but wait for content from
+# the admin panel (packages, Google review screenshots, event photos). In PREVIEW they
+# show with a clear "draft" note so the client can approve the design; on the live
+# site a section without content is left out.
+# ---------------------------------------------------------------------------
+def draft_note(text):
+    return (f'<p class="draft-note reveal"><i class="bi bi-pencil-square"></i><span><b>Draft preview.</b> {text} '
+            'This section stays hidden on the live website until it is added.</span></p>')
+
+def sk_lines(n=3, widths=(92, 78, 85, 64, 88, 70)):
+    """Grey placeholder lines standing in for text that will come from the admin panel."""
+    return ''.join(f'<i class="sk-line" style="width:{widths[i % len(widths)]}%"></i>' for i in range(n))
+
+def gallery_placeholder(n=6, label='Photo'):
+    tiles = ''.join(f'<span class="ph-tile reveal"><i class="bi bi-camera"></i><small>{label} {i + 1}</small></span>' for i in range(n))
+    return f'<div class="gallery gallery--ph" aria-hidden="true">{tiles}</div>'
+
+def gallery(images_sm, alt_prefix='Project photograph', limit=None, captions=False):
+    """Photo grid with a lightbox. With captions=True every photo is named after its project
+    and, when the photos come from more than one kind of work, filter tabs are added."""
+    from data import gallery_meta, GALLERY_TAGS
     imgs = images_sm[:limit] if limit else images_sm
-    items = ''.join(
-        f'<a class="gallery__item reveal" href="~/{s.replace("-sm.webp", ".webp")}" data-lightbox aria-label="{esc(alt_prefix)} {i + 1}, open larger">'
-        f'<img src="~/{s}" alt="{esc(alt_prefix)} {i + 1}" loading="lazy" decoding="async"></a>'
-        for i, s in enumerate(imgs))
-    return f'<div class="gallery" data-gallery>{items}</div>'
+    metas = [gallery_meta(s) if captions else (None, None) for s in imgs]
+    items = []
+    for i, (s, (tag, cap)) in enumerate(zip(imgs, metas)):
+        alt = f'{cap} — photograph {i + 1}' if cap else f'{alt_prefix} {i + 1}'
+        cats = f' data-cats="{tag}"' if tag else (' data-cats=""' if captions else '')
+        cap_attr = f' data-caption="{esc(cap)}"' if cap else ''
+        cap_html = f'<span class="gallery__cap">{esc(cap)}</span>' if cap else ''
+        items.append(f'<a class="gallery__item reveal" href="~/{s.replace("-sm.webp", ".webp")}" data-lightbox{cats}{cap_attr} aria-label="{esc(alt)}, open larger">'
+                     f'<img src="~/{s}" alt="{esc(alt)}" loading="lazy" decoding="async">{cap_html}</a>')
+    used = {t for t, _ in metas if t}
+    tabs = ''
+    if captions and len(used) > 1:
+        _gallery_n[0] += 1
+        gid = f'gallery-{_gallery_n[0]}'
+        tabs = filters([('all', 'All')] + [(k, l) for k, l in GALLERY_TAGS if k in used], '#' + gid)
+        return f'{tabs}<div class="gallery" id="{gid}" data-gallery data-noshare>{"".join(items)}</div>'
+    return f'<div class="gallery" data-gallery>{"".join(items)}</div>'
 
 def vcard(vid, title=None, cats=None, sub=None, big=False):
     v = VIDEO_BY_ID.get(vid)

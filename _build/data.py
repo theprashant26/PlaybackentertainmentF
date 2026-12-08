@@ -20,6 +20,11 @@ SITE = {
     'phone2': '+91 9555304101', 'phone2_tel': '+919555304101', 'phone2_disp': '+91 95553 04101',
     'whatsapp': '919999104399',
     'location': 'Ghaziabad, Delhi NCR, India',
+    # Full business address (client, Dec 2026). Shown on Contact, in the footer and in the LocalBusiness schema.
+    'address': '500, Lane No - 14, Raj Compound, Lal Kuan, Ghaziabad, UP 201009',
+    'address_street': '500, Lane No - 14, Raj Compound, Lal Kuan',
+    'address_city': 'Ghaziabad', 'address_region': 'Uttar Pradesh', 'address_postcode': '201009',
+    'maps_url': 'https://www.google.com/maps/search/?api=1&query=500%2C+Lane+No+14%2C+Raj+Compound%2C+Lal+Kuan%2C+Ghaziabad%2C+Uttar+Pradesh+201009',
     'region': 'Delhi NCR & North India',
     'registered': 2016,
     'digital_since': 2018,
@@ -30,6 +35,9 @@ SITE = {
         ('Facebook', 'bi-facebook', 'https://www.facebook.com/mediaplayback/'),
     ],
     'instagram_handle': '@playbackmediaofficial',
+    # "Review us on Google" link (Google Business Profile > Ask for reviews > copy link).
+    # Empty = the button stays hidden on the Clients & Testimonials page.
+    'google_review_url': '',
 }
 
 def wa_link(text='Hi Playback, I would like to discuss a project.'):
@@ -39,8 +47,22 @@ def wa_link(text='Hi Playback, I would like to discuss a project.'):
 
 # ---------------------------------------------------------------------------
 # Service divisions (mega menu, footer, services hub)
+# Client order (Dec 2026 feedback): Events first, then Photography, Videography, Digital Marketing.
 # ---------------------------------------------------------------------------
 DIVISIONS = [
+    {
+        'key': 'events', 'name': 'Event Management', 'menu': 'Events & Production', 'slug': 'event-management',
+        'all': 'All Event Management Services', 'icon': 'bi-stars', 'tile': '',
+        'blurb': 'Corporate events, medical conferences, CME programs, AV production, stage setups, exhibitions, and event branding.',
+        'image': 'assets/img/milestones.webp',
+        'subs': [
+            ('corporate-events', 'Corporate Events'),
+            ('medical-conference-management', 'Medical Conferences & CMEs'),
+            ('audio-visual-production', 'AV & Stage Production'),
+            ('exhibition-stalls-branding', 'Exhibition Stalls & Branding'),
+            ('live-streaming', 'Live Streaming & Webinars'),
+        ],
+    },
     {
         'key': 'photography', 'name': 'Photography', 'menu': 'Photography', 'slug': 'photography',
         'all': 'All Photography Services', 'icon': 'bi-camera-fill', 'tile': 'rose',
@@ -64,6 +86,7 @@ DIVISIONS = [
             ('television-production', 'TV & Documentary Production'),
             ('video-editing', 'Video Editing & Post-Production'),
             ('promotional-videos', 'Interviews, Testimonials & Reels'),
+            ('podcast-production', 'Podcast Production'),
         ],
     },
     {
@@ -78,19 +101,6 @@ DIVISIONS = [
             ('website-development', 'Website Development'),
             ('healthcare-digital-marketing', 'Healthcare Digital Marketing'),
             ('influencer-marketing', 'Influencer Marketing'),
-        ],
-    },
-    {
-        'key': 'events', 'name': 'Event Management', 'menu': 'Events & Production', 'slug': 'event-management',
-        'all': 'All Event Management Services', 'icon': 'bi-stars', 'tile': '',
-        'blurb': 'Corporate events, medical conferences, CME programs, AV production, stage setups, exhibitions, and event branding.',
-        'image': 'assets/img/milestones.webp',
-        'subs': [
-            ('corporate-events', 'Corporate Events'),
-            ('medical-conference-management', 'Medical Conferences & CMEs'),
-            ('audio-visual-production', 'AV & Stage Production'),
-            ('exhibition-stalls-branding', 'Exhibition Stalls & Branding'),
-            ('live-streaming', 'Live Streaming & Webinars'),
         ],
     },
 ]
@@ -114,6 +124,15 @@ CLIENTS = [
     ('dsgmc', 'Delhi Sikh Gurdwara Management Committee'), ('rashi', 'Aao Baniye Gursikh Pyara'), ('engineering-college', 'I.T.S Engineering College'),
     ('aci', 'ACI'), ('caf', 'Charities Aid Foundation'), ('city-book-leaders', 'City Book Leaders'), ('bjp', 'BJP'),
 ]
+
+# Client logos per service page: service slug -> client slugs from CLIENTS, in display order.
+# A service not listed here shows every logo. (Backend: ServicePage.clients.)
+SERVICE_CLIENTS = {}
+
+# Google review screenshots for the Clients & Testimonials page (client, Dec 2026).
+# Each item: {'img': 'assets/img/reviews/<name>.webp', 'name': 'Reviewer name'}.
+# Empty = the section is hidden on the live site; the preview shows a draft of the design.
+GOOGLE_REVIEW_SHOTS = []
 
 TESTIMONIALS = [
     {'name': 'Mayank Kaushik', 'role': 'CEO & AMD', 'org': 'Ashirwad Group of Companies', 'photo': 'mayank-kaushik',
@@ -144,7 +163,7 @@ TEAM = [
      'bio': ['Raushan S Kumar leads Playback Media & Events Hub with extensive experience in photography, videography, television production, filmmaking, and business development.',
              'His journey began in media production, across corporate films, commercial shoots, television assignments, and professional photography. He later expanded the business into digital marketing and event management, particularly medical conferences and corporate events.',
              'His vision is to build Playback into an integrated creative, digital, and event production company known for professional execution and strong client relationships.']},
-    {'slug': 'neha-singh', 'name': 'Neha Singh', 'role': 'Director', 'group': 'lead',
+    {'slug': 'neha-singh', 'name': 'Neha Singh', 'role': 'Director', 'group': 'digital',   # client: only the founder in Leadership
      'bio': ['Neha Singh contributes to the leadership and creative development of Playback Media & Events Hub.',
              'With a background in digital marketing and creative communication, she brings an understanding of branding, digital engagement, and organizational development.',
              "Her involvement supports the company's approach to creative thinking, communication, and long-term business growth."]},
@@ -283,13 +302,13 @@ def yt_thumb(vid, q='hqdefault'):
 # Portfolio
 # ---------------------------------------------------------------------------
 PORTFOLIO_CATS = [
-    ('all', 'All Projects'), ('photography', 'Photography'), ('video', 'Films & Video'),
+    ('all', 'All Projects'), ('events', 'Events & Conferences'), ('medical', 'Medical Conferences'), ('corporate-events', 'Corporate Events'),
+    ('photography', 'Photography'), ('video', 'Films & Video'),
     ('corporate-films', 'Corporate Films'), ('advertising-tv', 'Advertising & TV'), ('video-editing', 'Video Editing'),
-    ('digital', 'Digital Marketing'), ('events', 'Events & Conferences'), ('medical', 'Medical Conferences'),
-    ('corporate-events', 'Corporate Events'), ('av', 'AV & Exhibitions'),
+    ('digital', 'Digital Marketing'), ('av', 'AV & Exhibitions'),
 ]
 CAT_LABEL = dict(PORTFOLIO_CATS)
-HOME_FILTERS = [('all', 'All'), ('photography', 'Photography'), ('video', 'Video'), ('digital', 'Digital'), ('events', 'Events'), ('av', 'AV & Exhibitions')]
+HOME_FILTERS = [('all', 'All'), ('events', 'Events'), ('photography', 'Photography'), ('video', 'Video'), ('digital', 'Digital'), ('av', 'AV & Exhibitions')]
 
 def _p(slug, title, cats, **kw):
     cats = list(cats)
@@ -586,6 +605,40 @@ def project_cover(p, sm=True):
         return yt_thumb(p['videos'][0])
     return None
 
+# Gallery tabs and captions on service pages (client feedback: filter the gallery by type and
+# name the work under each photo, e.g. "NSE Emerge Listing Ceremony", "India Post").
+# Every photo takes the tab of the project it comes from; the caption is the project title.
+GALLERY_TAGS = [
+    ('corporate-events', 'Corporate Events'), ('conferences', 'Conferences & Seminars'), ('medical', 'Medical & Healthcare'),
+    ('exhibitions', 'Exhibitions & Booths'), ('stage', 'Stage & Performance'), ('sports', 'Sports'),
+    ('portraits', 'Portraits & Studio'), ('product', 'Product'), ('celebrations', 'Celebrations'),
+]
+PROJECT_GALLERY_TAG = {
+    'flipkart-seller-hub-night': 'corporate-events', 'nse-emerge-listing': 'corporate-events', 'tata-time-to-do-big-forum': 'corporate-events',
+    'hcl-domino-jams': 'corporate-events', 'commvault-partner-summit': 'corporate-events', 'tata-milestones-2023': 'corporate-events',
+    'intogain-razzmatazz': 'corporate-events',
+    'cloud-service-providers-symposium': 'conferences', 'india-post-postal-congress': 'conferences', 'azad-bhawan-seminar': 'conferences',
+    'apccsm-medical-workshop': 'medical', 'ageing-foundation-conference': 'medical', 'orange-klinic-healthcare-workshop': 'medical',
+    'exhibition-stalls-sponsor-booths': 'exhibitions', 'stage-performance-shoot': 'stage', 'northern-india-polo-championship': 'sports',
+    'studio-portrait-interior-shoots': 'portraits', 'product-commercial-photography': 'product',
+    'first-birthday-shoot': 'celebrations', 'anniversary-celebration': 'celebrations',
+}
+GALLERY_CAPTION = {   # shorter captions where the project title is long
+    'india-post-postal-congress': 'India Post — Postal Congress',
+    'orange-klinic-healthcare-workshop': 'Orange Klinic Healthcare Workshop',
+    'commvault-partner-summit': 'Commvault Partner Summit',
+    'studio-portrait-interior-shoots': 'Studio, Portrait & Interior Shoot',
+}
+
+def gallery_meta(img):
+    """(tab key, caption) for a photo under assets/img/work/<project>/, else (None, None)."""
+    parts = img.split('/')
+    slug = parts[3] if len(parts) > 4 and parts[2] == 'work' else None
+    p = PROJECT_BY_SLUG.get(slug)
+    if not p:
+        return None, None
+    return PROJECT_GALLERY_TAG.get(slug), GALLERY_CAPTION.get(slug, p['title'])
+
 def cat_labels(p, limit=2):
     order = ['medical', 'corporate-events', 'corporate-films', 'advertising-tv', 'video-editing', 'digital', 'av', 'photography']
     labs = [CAT_LABEL[c] for c in order if c in p['cats']]
@@ -604,16 +657,22 @@ INDUSTRIES = [
     ('Events & Exhibitions', 'Stalls · Branding · AV production', 'exhibition-stalls-branding', 'assets/img/booth-tata-sm.webp'),
 ]
 
-JOBS = []  # Add openings here: dict(title, department, location, type, experience, summary, details=[...])
+# The Careers page no longer lists job openings (client: they are not kept up to date);
+# applicants submit their profile through the "Apply for a Job" form instead.
 
 CAREER_CATEGORIES = [
+    ('bi-speaker-fill', 'Event & AV Production', 'Event coordinators, production managers, LED operators, sound engineers, lighting technicians, and technical support specialists.'),
     ('bi-camera-fill', 'Photography & Cinematography', 'Photographers, cinematographers, camera operators, and photography assistants.'),
     ('bi-film', 'Video Production & Editing', 'Video editors, motion graphics artists, videographers, and production assistants.'),
     ('bi-graph-up-arrow', 'Digital Marketing', 'Social media executives, SEO professionals, digital marketing executives, content creators, and advertising specialists.'),
     ('bi-vector-pen', 'Graphics & Web Development', 'Graphic designers, website developers, UI/UX designers, and creative designers.'),
-    ('bi-speaker-fill', 'Event & AV Production', 'Event coordinators, production managers, LED operators, sound engineers, lighting technicians, and technical support specialists.'),
     ('bi-briefcase-fill', 'Business Development', 'Client servicing, sales, business development, and account coordination.'),
 ]
 
-SERVICE_OPTIONS = ['Photography', 'Videography & Film Production', 'Video Editing', 'Digital Marketing', 'Website Development',
-                   'Corporate Events', 'Medical Conferences', 'Audio-Visual Production', 'Exhibition & Branding', 'Live Streaming', 'Other Enquiry']
+SERVICE_OPTIONS = ['Corporate Events', 'Medical Conferences', 'Audio-Visual Production', 'Exhibition & Branding', 'Live Streaming',
+                   'Photography', 'Videography & Film Production', 'Podcast Production', 'Video Editing', 'Digital Marketing', 'Website Development', 'Other Enquiry']
+
+# Packages / rate cards per service page (client, Dec 2026): filled in from the admin panel later.
+# service slug -> {'tiers': [{'name', 'price', 'unit', 'features': [...], 'featured': bool}], 'pdf': 'assets/docs/<file>.pdf', 'note': ''}
+# A service without an entry shows no packages on the live site; the preview shows a draft of the design.
+PACKAGES = {}

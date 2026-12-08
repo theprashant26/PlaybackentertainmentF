@@ -54,7 +54,7 @@ and what is visible in the photographs. Please confirm or correct:
 | Pelvic Floor Summit 2026 | — | 2026 |
 
 - [ ] Are all clients happy for their names and photographs to be shown?
-- [ ] **IASRM World Congress 2026** and **Pelvic Floor Summit 2026** — please send photographs (and videos, if available).
+- [ ] **IASRM World Congress 2026** and **Pelvic Floor Summit 2026** — the photo gallery is ready on both pages; you will add the photographs (and videos) from the admin panel.
 - [ ] Any other projects you would like added? Please send photos, the client name, location and year.
 
 ### Team
@@ -69,7 +69,7 @@ and what is visible in the photographs. Please confirm or correct:
 
 ### Company information
 - [ ] **Experience figures:** 15+ years industry experience · 1,000+ clients · 500+ television episodes · 50+ medical conference assignments — all correct?
-- [ ] **Address:** the website currently shows *Ghaziabad, Delhi NCR*. Would you like the full street address and a Google Map added?
+- [x] **Address:** received (Dec 2026) and added to the website: 500, Lane No - 14, Raj Compound, Lal Kuan, Ghaziabad, UP 201009, with a "Get Directions" link.
 - [ ] **Instagram:** @playbackmediaofficial — correct? Are the YouTube, LinkedIn and Facebook pages still active?
 
 ### Text we have written

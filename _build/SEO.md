@@ -25,13 +25,13 @@ Old site: https://playbackmedia.in (WordPress + Yoast)
 
 ### Full URL list
 
-`sitemap.xml` in the repo root lists all 87 pages. Main ones:
+`sitemap.xml` in the repo root lists all 88 pages. Main ones:
 
 | Section | URLs |
 | --- | --- |
 | Corporate | `/` `/about-us/` `/meet-the-team/` `/services/` `/portfolio/` `/showreel/` `/clients-testimonials/` `/blog/` `/careers/` `/freelancers/` `/contact-us/` `/get-a-quote/` `/privacy-policy/` `/terms-conditions/` |
 | Photography | `/photography/` `/corporate-photography/` `/product-photography/` `/portfolio-photography/` `/event-photography/` |
-| Video | `/video-production/` `/corporate-films/` `/advertising-films/` `/television-production/` `/video-editing/` `/promotional-videos/` |
+| Video | `/video-production/` `/corporate-films/` `/advertising-films/` `/television-production/` `/video-editing/` `/promotional-videos/` `/podcast-production/` (new, not on the old site) |
 | Digital | `/digital-marketing/` `/social-media-marketing/` `/seo-services/` `/performance-marketing/` `/website-development/` `/healthcare-digital-marketing/` `/influencer-marketing/` |
 | Events | `/event-management/` `/corporate-events/` `/medical-conference-management/` `/audio-visual-production/` `/exhibition-stalls-branding/` `/live-streaming/` |
 | Detail pages | `/portfolio/<project-slug>/` (39) · `/blog/<post-slug>/` (10) |
@@ -106,7 +106,7 @@ middleware with this table; return **301**, not 302.
 | Descriptive image `alt`; WebP images; `-sm` thumbnails for grids; `loading="lazy"` + `decoding="async"` | everywhere |
 | YouTube loads only on click (thumbnail facade, `youtube-nocookie.com`) | `main.js` |
 | Internal linking: mega menu, footer, related services, project → service links, blog → service CTA | templates |
-| NAP consistency: Playback Media & Events Hub · Ghaziabad, Delhi NCR · +91 9999104399 · mail@playbackmedia.in | `data.py` `SITE` |
+| NAP consistency: Playback Media & Events Hub · 500, Lane No - 14, Raj Compound, Lal Kuan, Ghaziabad, UP 201009 · +91 9999104399 · mail@playbackmedia.in (footer, Contact, LocalBusiness schema) | `data.py` `SITE` |
 
 ---
 
@@ -114,7 +114,7 @@ middleware with this table; return **301**, not 302.
 
 **Templates & metadata**
 - [ ] `base.html` = `core.page()` + `header()` + `footer()`; blocks for `title`, `meta_description`, `canonical`, `og_image`, `schema`, `content`.
-- [ ] Every model that renders a page (ServicePage, Project, BlogPost, Job…) gets `seo_title`, `meta_description`, `og_image`, `slug` (unique), editable in admin, with sensible fallbacks.
+- [ ] Every model that renders a page (ServicePage, Project, BlogPost…) gets `seo_title`, `meta_description`, `og_image`, `slug` (unique), editable in admin, with sensible fallbacks.
 - [ ] Canonical = `request.build_absolute_uri(request.path)` forced to `https://www.` (no query string).
 - [ ] Output JSON-LD from the same data as the visible page (breadcrumbs, FAQs, articles).
 
@@ -128,7 +128,7 @@ middleware with this table; return **301**, not 302.
 - [ ] Blog: categories, featured image, author, publish date & scheduling, SEO fields, rich text with internal links.
 - [ ] Portfolio: one project record shown under several categories (many-to-many) — no duplicate pages.
 - [ ] Team: display order + publish toggle; no personal contact details.
-- [ ] Careers: openings from the database; when none, show the "Don't See a Suitable Opening?" block.
+- [ ] Careers: no openings list (client, Dec 2026). The page always shows the "Interested in Working With Us?" block and the application form; an openings module is optional (see the backend plan).
 
 **Forms / CRM**
 - [ ] Keep field names already used by the front end (`name`/`full_name`, `email`, `mobile`, `service`, `message`, `form_type`, `source_page`, `utm`, `consent`, honeypot `company_website`).
@@ -144,7 +144,7 @@ middleware with this table; return **301**, not 302.
 **Launch day**
 - [ ] 301 redirects from section 2 live and tested (one hop each).
 - [ ] Submit the new sitemap in Google Search Console; request indexing for key pages.
-- [ ] Update Google Business Profile: name, website URL, phone, category, Ghaziabad location (no old Lado Sarai address).
+- [ ] Update Google Business Profile: name, website URL, phone, category, and the address exactly as on the website: 500, Lane No - 14, Raj Compound, Lal Kuan, Ghaziabad, UP 201009 (no old Lado Sarai address).
 - [ ] Analytics (GA4) + Search Console verified; track form submissions, WhatsApp and phone clicks as conversions.
 
 ---
@@ -161,7 +161,7 @@ port the **source** in `_build/` instead:
 | `core.py` components (`phero`, `shead`, `steps`, `faq`, `gallery`, `vcard`, `form`…) | template includes / inclusion tags |
 | `pages.py` page functions | one template + view per page |
 | `services.py` `S` dict | `ServicePage` model (or fixtures) + one `service_detail.html` |
-| `data.py` `PROJECTS`, `VIDEOS`, `TEAM`, `CLIENTS`, `TESTIMONIALS`, `JOBS` | models, managed in Django admin |
+| `data.py` `PROJECTS`, `VIDEOS`, `TEAM`, `CLIENTS`, `TESTIMONIALS`, gallery tags | models, managed in Django admin |
 | `blog.py` `POSTS` | `BlogPost` model |
 | `~/` path prefix in `render()` | `{% url %}` and `{% static %}` |
 | `assets/` | `static/` (unchanged files) |

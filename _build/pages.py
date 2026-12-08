@@ -1,9 +1,9 @@
 """Homepage and main corporate pages."""
 import datetime as dt
 from core import (page, phero, shead, icon_card, img_card, steps, faq, gallery, vcard, vgrid, chips, checklist, filters,
-                  cta_band, enquiry_form, btn, esc, field, form)
-from data import (SITE, DIVISIONS, SUPPORTING, CLIENTS, TESTIMONIALS, VIDEO_TESTIMONIALS, TEAM, VIDEOS, VIDEO_CATS, VIDEO_BY_ID,
-                  SHOWREEL_ID, PROJECTS, PROJECT_BY_SLUG, PORTFOLIO_CATS, HOME_FILTERS, CAT_LABEL, INDUSTRIES, JOBS, CAREER_CATEGORIES,
+                  cta_band, enquiry_form, btn, esc, field, form, draft_note, sk_lines, gallery_placeholder)
+from data import (PREVIEW, GOOGLE_REVIEW_SHOTS, SITE, DIVISIONS, SUPPORTING, CLIENTS, TESTIMONIALS, VIDEO_TESTIMONIALS, TEAM, VIDEOS, VIDEO_CATS, VIDEO_BY_ID,
+                  SHOWREEL_ID, PROJECTS, PROJECT_BY_SLUG, PORTFOLIO_CATS, HOME_FILTERS, CAT_LABEL, INDUSTRIES, CAREER_CATEGORIES,
                   SERVICE_OPTIONS, project_images, project_cover, cat_labels, wa_link, yt_thumb)
 from blog import POSTS, BLOG_CATS, BLOG_CAT_LABEL
 
@@ -11,7 +11,9 @@ ORG_SCHEMA = {
     '@context': 'https://schema.org', '@type': 'LocalBusiness', 'name': SITE['name'], 'url': SITE['url'] + '/',
     'logo': SITE['url'] + '/assets/img/logo.png', 'image': SITE['url'] + '/assets/img/hero-dance.webp',
     'email': SITE['email'], 'telephone': SITE['phone1'], 'slogan': SITE['tagline'],
-    'address': {'@type': 'PostalAddress', 'addressLocality': 'Ghaziabad', 'addressRegion': 'Uttar Pradesh', 'addressCountry': 'IN'},
+    'address': {'@type': 'PostalAddress', 'streetAddress': SITE['address_street'], 'addressLocality': SITE['address_city'],
+                'addressRegion': SITE['address_region'], 'postalCode': SITE['address_postcode'], 'addressCountry': 'IN'},
+    'hasMap': SITE['maps_url'],
     'areaServed': SITE['region'], 'sameAs': [s[2] for s in SITE['socials']],
 }
 
@@ -66,8 +68,11 @@ def logos_grid():
     return '<div class="logos">' + ''.join(
         f'<figure class="logo-card reveal"><img src="~/assets/img/clients/{s}.webp" alt="{esc(n)}" loading="lazy" decoding="async"></figure>' for s, n in CLIENTS) + '</div>'
 
-def logos_marquee():
-    items = ''.join(f'<span class="logo-chip"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="~/assets/img/clients/{s}.webp" alt="{esc(n)}" width="355" height="193" loading="lazy" decoding="async"></span>' for s, n in CLIENTS)
+def logos_marquee(only=None):
+    """Client logo strip. `only` = client slugs to show (SERVICE_CLIENTS); None or empty = every logo."""
+    names = dict(CLIENTS)
+    chosen = [(c, names[c]) for c in only if c in names] if only else CLIENTS
+    items = ''.join(f'<span class="logo-chip"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="~/assets/img/clients/{s}.webp" alt="{esc(n)}" width="355" height="193" loading="lazy" decoding="async"></span>' for s, n in chosen)
     return f'<div class="marquee" style="--dur:60s"><div class="marquee__track marquee__track--logos">{items}</div></div>'
 
 def person_av(t):
@@ -170,7 +175,7 @@ def home():
                 <span class="line"><span>We Capture.</span></span>
                 <span class="line"><span class="serif grad-text">We Connect.</span></span>
               </h1>
-              <p class="hero__line" data-hero-fade><span>Photography</span><span>Videography</span><span>Digital Marketing</span><span>Event Management</span></p>
+              <p class="hero__line" data-hero-fade><span>Event Management</span><span>Photography</span><span>Videography</span><span>Digital Marketing</span></p>
               <p class="hero__sub" data-hero-fade><strong>Turning ideas into exceptional visuals, compelling stories, powerful digital experiences, and memorable events.</strong> Playback Media &amp; Events Hub brings together creative production, digital expertise, and event execution to help businesses, brands, institutions, and professionals communicate, connect, and grow.</p>
               <div class="hero__actions" data-hero-fade>
                 {btn('Explore Our Services', 'services/', 'grad', 'bi-arrow-up-right')}
@@ -207,7 +212,7 @@ def home():
         <div class="hero__foot" data-hero-fade>
           <span class="scroll-cue"><span class="scroll-cue__mouse"></span>Scroll to explore</span>
           <div class="hero__services">
-            <a href="~/photography/">Photography</a><a href="~/video-production/">Videography</a><a href="~/digital-marketing/">Digital Marketing</a><a href="~/event-management/">Event Management</a>
+            <a href="~/event-management/">Event Management</a><a href="~/photography/">Photography</a><a href="~/video-production/">Videography</a><a href="~/digital-marketing/">Digital Marketing</a>
           </div>
         </div>
       </div>
@@ -271,23 +276,23 @@ def home():
       </div>
     </section>'''
 
-    # 05 Core expertise: four equal stacked cards
+    # 05 Core expertise: four equal stacked cards (client order: Events, Photography, Videography, Digital)
     exp = [
-        dict(n='01', tile='rose', icon='bi-camera-fill', title='<span class="serif">Photo</span>graphy', href='photography/', label='Explore Photography',
-             text='Professional corporate, product, portfolio, event, healthcare, and commercial photography.',
-             tags=['Corporate', 'Product &amp; commercial', 'Portfolio &amp; headshots', 'Events &amp; conferences', 'Healthcare'],
-             media=('assets/img/baby-red.webp', 'Portrait photograph of a child in a red dress', 'assets/img/product-cookies.webp', 'bi-aperture', 'Portraits &amp; products')),
-        dict(n='02', tile='violet', icon='bi-camera-reels-fill', title='Videography &amp; <span class="serif">Film Production</span>', href='video-production/', label='Explore Video Production',
-             text='Corporate films, advertising videos, TV production, documentaries, interviews, promotional films, reels, and editing.',
-             tags=['Corporate films', 'Advertising', 'TV &amp; documentary', 'Interviews &amp; reels', 'Editing'],
-             media=('assets/img/keynote.webp', 'Keynote speaker filmed at a technology event', 'assets/img/greenscreen.webp', 'bi-record-circle', '500+ TV episodes')),
-        dict(n='03', tile='violet', icon='bi-graph-up-arrow', title='Digital <span class="serif">Marketing</span>', href='digital-marketing/', label='Explore Digital Marketing',
-             text='Social media marketing, SEO, digital advertising, websites, healthcare marketing, and online content.',
-             tags=['Social media', 'SEO &amp; local SEO', 'Google &amp; Meta Ads', 'Websites', 'Healthcare marketing'], media='digital'),
-        dict(n='04', tile='', icon='bi-stars', title='Event <span class="serif">Management</span>', href='event-management/', label='Explore Event Management',
+        dict(n='01', tile='', icon='bi-stars', title='Event <span class="serif">Management</span>', href='event-management/', label='Explore Event Management',
              text='Corporate events, medical conferences, CME programs, AV production, stage setups, exhibitions, and event branding.',
              tags=['Corporate events', 'Medical conferences &amp; CMEs', 'AV &amp; stage', 'Exhibitions', 'Event branding'],
              media=('assets/img/milestones.webp', 'Speaker on stage at a corporate annual meet', 'assets/img/live-band.webp', 'bi-broadcast', 'Conferences &amp; stages')),
+        dict(n='02', tile='rose', icon='bi-camera-fill', title='<span class="serif">Photo</span>graphy', href='photography/', label='Explore Photography',
+             text='Professional corporate, product, portfolio, event, healthcare, and commercial photography.',
+             tags=['Corporate', 'Product &amp; commercial', 'Portfolio &amp; headshots', 'Events &amp; conferences', 'Healthcare'],
+             media=('assets/img/baby-red.webp', 'Portrait photograph of a child in a red dress', 'assets/img/product-cookies.webp', 'bi-camera', 'Portraits &amp; products')),
+        dict(n='03', tile='violet', icon='bi-camera-reels-fill', title='Videography &amp; <span class="serif">Film Production</span>', href='video-production/', label='Explore Video Production',
+             text='Corporate films, advertising videos, TV production, documentaries, interviews, promotional films, reels, and editing.',
+             tags=['Corporate films', 'Advertising', 'TV &amp; documentary', 'Interviews &amp; reels', 'Editing'],
+             media=('assets/img/keynote.webp', 'Keynote speaker filmed at a technology event', 'assets/img/greenscreen.webp', 'bi-record-circle', '500+ TV episodes')),
+        dict(n='04', tile='violet', icon='bi-graph-up-arrow', title='Digital <span class="serif">Marketing</span>', href='digital-marketing/', label='Explore Digital Marketing',
+             text='Social media marketing, SEO, digital advertising, websites, healthcare marketing, and online content.',
+             tags=['Social media', 'SEO &amp; local SEO', 'Google &amp; Meta Ads', 'Websites', 'Healthcare marketing'], media='digital'),
     ]
     cards = []
     for i, e in enumerate(exp):
@@ -304,7 +309,7 @@ def home():
               <img decoding="async" src="~/{img}" alt="{alt}" loading="lazy" data-parallax>
               <div class="mini"><img decoding="async" src="~/{mini.replace('.webp', '-sm.webp')}" alt="" loading="lazy"></div>
             </div>'''
-        glow = ['rgba(216, 72, 60, .12)', 'rgba(60, 48, 144, .12)', 'rgba(120, 108, 168, .16)', 'rgba(204, 24, 36, .10)'][i]
+        glow = ['rgba(204, 24, 36, .10)', 'rgba(216, 72, 60, .12)', 'rgba(60, 48, 144, .12)', 'rgba(120, 108, 168, .16)'][i]
         cards.append(f'''<article class="svc-card" style="--i:{i}; --glow: radial-gradient(circle, {glow}, transparent 65%)">
             <div class="svc-card__body">
               <div>
@@ -367,7 +372,7 @@ def home():
               <span class="eyebrow">Featured portfolio</span>
               <h2 class="section-title mt-3">Our Work. Our Passion. <span class="serif grad-text">Our Identity.</span></h2>
             </div>
-            <p class="section-lead">Explore selected assignments that reflect our passion for photography, filmmaking, digital communication, and professional event production.</p>
+            <p class="section-lead">Explore selected assignments that reflect our passion for professional event production, photography, filmmaking, and digital communication.</p>
           </div>
           <div class="filters filters--dark" role="group" aria-label="Filter featured work" data-filter-for="#work-track">{hf}</div>
         </div>
@@ -387,7 +392,7 @@ def home():
 
     films = f'''    <section class="section showcase showcase--films">
       <div class="container-x">
-        <div class="split split--media">
+        <div class="split split--media split--rev">
           <div class="showcase__copy">
             <span class="eyebrow reveal">Films &amp; video</span>
             <h2 class="section-title mt-3 reveal">Bringing Stories to Life, <span class="serif grad-text">Frame by Frame.</span></h2>
@@ -405,7 +410,7 @@ def home():
 
     digital = f'''    <section class="section showcase showcase--digital">
       <div class="container-x">
-        <div class="split split--media split--rev">
+        <div class="split split--media">
           <div class="showcase__copy">
             <span class="eyebrow reveal">Digital marketing</span>
             <h2 class="section-title mt-3 reveal">Creative Content Meets <span class="serif grad-text">Digital Strategy.</span></h2>
@@ -518,11 +523,12 @@ def home():
                        enquiry_form(), eyebrow="Let's work together", id_='contact')
     contact = contact.replace('<div>Email<a', f'<div>Secondary<a href="tel:{SITE["phone2_tel"]}">{SITE["phone2_disp"]}</a></div><div>Email<a', 1)
 
-    body = '\n'.join([hero, trusted, about, counters, expertise, portfolio, films, digital, events, industries,
+    # Client focus: events lead the division spotlights, then films, then digital
+    body = '\n'.join([hero, trusted, about, counters, expertise, portfolio, events, films, digital, industries,
                       why_panel('More Than a Service Provider. <span class="serif grad-text">A Creative Partner.</span>'),
                       process, team, voices_section(), insights, join, contact])
-    return page('', title='Playback Media & Events Hub | Photography, Video, Digital & Events',
-                desc='Delhi NCR company for professional photography, videography and film production, digital marketing and event & conference management. Create, Connect, and Grow.',
+    return page('', title='Playback Media & Events Hub | Events, Photography, Video & Digital',
+                desc='Delhi NCR company for event & conference management, professional photography, videography and film production, and digital marketing. Create, Connect, and Grow.',
                 body=body, active='home', home=True, swiper=True, schema=[ORG_SCHEMA,
                 {'@context': 'https://schema.org', '@type': 'WebSite', 'name': SITE['name'], 'url': SITE['url'] + '/'}])
 
@@ -642,7 +648,7 @@ def team_page():
         f'''    <section class="section team-lead">
       <div class="container-x">
         {shead('Leadership', 'Leading the <span class="serif grad-text">vision.</span>')}
-        <div class="tgrid tgrid--2">{''.join(team_card(t, True) for t in lead)}</div>
+        <div class="tgrid {'tgrid--solo' if len(lead) == 1 else 'tgrid--2'}">{''.join(team_card(t, True) for t in lead)}</div>
       </div>
     </section>''',
         f'''    <section class="section">
@@ -654,7 +660,7 @@ def team_page():
         f'''    <section class="section">
       <div class="container-x">
         {shead('Digital &amp; creative', 'Building brands <span class="serif grad-text">online.</span>')}
-        <div class="tgrid tgrid--2 tgrid--narrow">{''.join(team_card(t) for t in dig)}</div>
+        <div class="tgrid tgrid--narrow" style="--n:{len(dig)}">{''.join(team_card(t) for t in dig)}</div>
       </div>
     </section>''',
         f'''    <section class="why">
@@ -700,7 +706,7 @@ def services_hub():
     caps = ''.join(f'<span class="cap {c}"><i class="bi {i}"></i>{esc(t)}</span>' for i, t, c in SUPPORTING)
     body = '\n'.join([
         phero(eyebrow='Our services', title='Four Core Strengths. <span class="serif grad-text">One Creative Partner.</span>',
-              sub='Photography | Videography | Digital Marketing | Event Management',
+              sub='Event Management | Photography | Videography | Digital Marketing',
               lead='Playback brings together creative production, digital expertise, and event execution, with supporting services including audiovisual production, LED walls, exhibition stalls, event branding, printing, corporate gifting, live streaming, webinar production, and influencer marketing.',
               actions=btn('Get a Quote', 'get-a-quote/', 'grad') + btn('View Our Work', 'portfolio/', 'ghost', 'bi-grid-1x2-fill'),
               crumbs=[('Services', None)]),
@@ -724,8 +730,8 @@ def services_hub():
                  'Tell us what you want to achieve and we will recommend the right combination of services, with a clear proposal.',
                  btn('Discuss Your Project', 'get-a-quote/', 'grad') + btn('WhatsApp', wa_link(), 'ghost', 'bi-whatsapp', ext=True), enquiry_form()),
     ])
-    return page('services/', title='Services | Photography, Video, Digital & Events | Playback',
-                desc='Photography, videography and film production, digital marketing and websites, and event & conference management in Delhi NCR.',
+    return page('services/', title='Services | Events, Photography, Video & Digital | Playback',
+                desc='Event & conference management, photography, videography and film production, and digital marketing and websites in Delhi NCR.',
                 body=body, active='services', crumbs=[('Services', None)])
 
 # ---------------------------------------------------------------------------
@@ -776,6 +782,14 @@ def project_page(p, idx):
     from services import NAME
     svc = ''.join(f'<li><a href="~/{s}/"><i class="bi bi-arrow-right-short"></i>{esc(NAME.get(s, s))}</a></li>' for s in p['services'])
     gal = ''
+    if not imgs and PREVIEW:
+        gal = f'''    <section class="section">
+      <div class="container-x">
+        {shead('Photographs', 'Project <span class="serif grad-text">gallery.</span>', 'Tap any photograph to view it larger.')}
+        {draft_note('Photographs from this event will be added from the admin panel.')}
+        {gallery_placeholder(6)}
+      </div>
+    </section>'''
     if imgs:
         gal = f'''    <section class="section">
       <div class="container-x">
@@ -881,6 +895,32 @@ def clients_page():
             <blockquote>{esc(t['text'])}</blockquote>
             <figcaption class="person">{person_av(t)}<div><b>{esc(t['name'])}</b><small>{esc(t['role'])} · {esc(t['org'])}</small></div></figcaption>
           </figure>''' for t in TESTIMONIALS)
+    review_url = SITE.get('google_review_url')
+    review = f'''<div class="no-openings review-cta reveal mt-5">
+            <span class="icon-tile"><i class="bi bi-google"></i></span>
+            <div><h3>Worked With Playback?</h3><p>We would love to hear about your experience. Share a review on our Google Business Profile.</p></div>
+            {btn('Review Us on Google', review_url, 'grad', 'bi-arrow-up-right', ext=True)}
+          </div>''' if review_url else ''
+    # Google review screenshots (client, Dec 2026). Draft design on the preview until screenshots are added.
+    shot_note, shots = '', ''
+    if GOOGLE_REVIEW_SHOTS:
+        shots = '<div class="rshots" data-gallery>' + ''.join(
+            f'<a class="rshot reveal" href="~/{x["img"]}" data-lightbox data-caption="Google review{esc(" · " + x["name"]) if x.get("name") else ""}" aria-label="Google review{esc(" by " + x["name"]) if x.get("name") else ""}, open larger">'
+            f'<img src="~/{x["img"]}" alt="Google review{esc(" by " + x["name"]) if x.get("name") else ""}" loading="lazy" decoding="async"></a>' for x in GOOGLE_REVIEW_SHOTS) + '</div>'
+    elif PREVIEW:
+        star = '&#9733;'
+        shot_note = draft_note('Screenshots of your Google reviews will be added here from the admin panel.')
+        shots = '<div class="rshots" aria-hidden="true">' + ''.join(
+            f'<div class="rshot rshot--ph reveal"><div class="rshot__head"><span class="rshot__av"></span><div class="rshot__who">{sk_lines(2, (64, 40))}</div><i class="bi bi-google"></i></div>'
+            f'<div class="rshot__stars">{star * 5}</div>{sk_lines(n)}</div>' for n in (4, 3, 5, 3)) + '</div>'
+    google = f'''    <section class="section greviews">
+      <div class="container-x">
+        {shead('Google reviews', 'Reviewed on <span class="serif grad-text">Google.</span>', 'What clients say about Playback on our Google Business Profile. Tap a review to view it larger.')}
+        {shot_note}
+        {shots}
+        {review}
+      </div>
+    </section>''' if (shots or review) else ''
     body = '\n'.join([
         phero(eyebrow='Clients &amp; testimonials', title='Clients, Collaborations &amp; <span class="serif grad-text">Testimonials</span>',
               sub='Our strength lies in the relationships we develop through creative work, communication, coordination, and professional execution.',
@@ -898,6 +938,7 @@ def clients_page():
         <div class="qgrid">{tcards}</div>
       </div>
     </section>''',
+        google,
         f'''    <section class="section">
       <div class="container-x">
         {shead('Video testimonials', 'Hear it from <span class="serif grad-text">them.</span>')}
@@ -999,17 +1040,10 @@ def careers():
            ('bi-graph-up-arrow', 'Professional Development', 'Build practical experience through assignments that require creativity, planning, communication, and problem-solving.'),
            ('bi-collection-fill', 'Diverse Projects', 'Explore opportunities across photography, video production, digital marketing, and event services.')]
     cats = ''.join(icon_card(i, t, d, None, ['', 'violet', 'rose'][n % 3]) for n, (i, t, d) in enumerate(CAREER_CATEGORIES))
-    if JOBS:
-        jobs = '<div class="jobs">' + ''.join(f'''<article class="job reveal">
-            <div class="job__head"><h3>{esc(j['title'])}</h3><div class="job__tags"><span>{esc(j['department'])}</span><span><i class="bi bi-geo-alt"></i> {esc(j['location'])}</span><span>{esc(j['type'])}</span><span>{esc(j['experience'])}</span></div></div>
-            <p>{esc(j['summary'])}</p>
-            <details class="job__details"><summary>View Details</summary>{checklist([esc(x) for x in j.get('details', [])])}</details>
-            <a href="#apply" class="btn-x btn-grad" data-apply="{esc(j['title'])}">Apply Now <span class="ico"><i class="bi bi-arrow-down-right"></i></span></a>
-          </article>''' for j in JOBS) + '</div>'
-    else:
-        jobs = f'''<div class="no-openings reveal">
+    # Client feedback: no "Current openings" list (it is not kept up to date); everyone applies through the form below.
+    submit_panel = f'''<div class="no-openings reveal mt-5">
             <span class="icon-tile violet"><i class="bi bi-search-heart"></i></span>
-            <div><h3>Don&rsquo;t See a Suitable Opening?</h3><p>We&rsquo;re always interested in connecting with talented professionals. Submit your profile for future consideration.</p></div>
+            <div><h3>Interested in Working With Us?</h3><p>We&rsquo;re always interested in connecting with talented professionals. Submit your profile and we will contact you when a suitable opportunity comes up.</p></div>
             <a href="#apply" class="btn-x btn-grad">Submit Your Profile <span class="ico"><i class="bi bi-arrow-down-right"></i></span></a>
           </div>'''
     positions = ['Photographer', 'Cinematographer / Camera Operator', 'Video Editor', 'Motion Graphics Artist', 'Social Media Executive', 'SEO / Digital Marketing Executive',
@@ -1028,7 +1062,7 @@ def careers():
     body = '\n'.join([
         phero(eyebrow='Careers at Playback', title='Join Our <span class="serif grad-text">Team</span>', sub='Create. Collaborate. Learn. Grow.',
               lead='At Playback Media &amp; Events Hub, we believe exceptional work begins with talented, curious, and dedicated people.',
-              actions=btn('View Openings', '#openings', 'grad', 'bi-arrow-down') + btn('Join Freelancer Network', 'freelancers/', 'ghost', 'bi-person-plus-fill'),
+              actions=btn('Apply Now', '#apply', 'grad', 'bi-arrow-down') + btn('Join Freelancer Network', 'freelancers/', 'ghost', 'bi-person-plus-fill'),
               media='assets/img/work/tata-milestones-2023/01.webp', crumbs=[('Join Our Team', None)]),
         f'''    <section class="section">
       <div class="container-x">
@@ -1052,12 +1086,7 @@ def careers():
       <div class="container-x">
         {shead('Career categories', 'Where you could <span class="serif grad-text">fit in.</span>')}
         <div class="cgrid cgrid--3">{cats}</div>
-      </div>
-    </section>''',
-        f'''    <section class="section openings" id="openings">
-      <div class="container-x">
-        {shead('Current openings', 'Explore Available <span class="serif grad-text">Opportunities.</span>')}
-        {jobs}
+        {submit_panel}
       </div>
     </section>''',
         f'''    <section class="section apply" id="apply">
@@ -1126,7 +1155,7 @@ def contact_page():
         ('bi-telephone-fill', 'Call Us', f'<a href="tel:{SITE["phone1_tel"]}">Primary: {SITE["phone1_disp"]}</a><a href="tel:{SITE["phone2_tel"]}">Secondary: {SITE["phone2_disp"]}</a>', btn('Call Now', 'tel:' + SITE['phone1_tel'], 'dark', 'bi-telephone-fill'), ''),
         ('bi-envelope-fill', 'Email Us', f'<a href="mailto:{SITE["email"]}">{SITE["email"]}</a>', btn('Send an Email', 'mailto:' + SITE['email'], 'dark', 'bi-envelope-fill'), 'violet'),
         ('bi-whatsapp', 'WhatsApp Us', f'<a href="{wa_link()}" target="_blank" rel="noopener">{SITE["phone1_disp"]}</a>', btn('Chat on WhatsApp', wa_link(), 'dark', 'bi-whatsapp', ext=True), 'rose'),
-        ('bi-geo-alt-fill', 'Business Location', f'<span>{SITE["location"]}</span><span>Primary service region: {SITE["region"]}</span>', '', ''),
+        ('bi-geo-alt-fill', 'Business Location', f'<span>{esc(SITE["address"])}</span><span>Primary service region: {SITE["region"]}</span>', btn('Get Directions', SITE['maps_url'], 'dark', 'bi-geo-alt-fill', ext=True), ''),
     ]
     chtml = ''.join(f'''<article class="ccard contact-card reveal"><span class="icon-tile sm {t}"><i class="bi {i}"></i></span><h3>{h}</h3><div class="contact-card__lines">{lines}</div>{b}</article>''' for i, h, lines, b, t in cards)
     opts = list(SERVICE_OPTIONS)
@@ -1162,7 +1191,7 @@ def contact_page():
                 schema=[{'@context': 'https://schema.org', '@type': 'ContactPage', 'name': 'Contact Playback Media & Events Hub', 'url': SITE['url'] + '/contact-us/'}, ORG_SCHEMA])
 
 def quote_page():
-    primary = ['Photography', 'Video Production', 'Digital Marketing', 'Event Management']
+    primary = ['Event Management', 'Photography', 'Video Production', 'Digital Marketing']
     general = (field('name', 'Name', required=True) + field('company', 'Company / Organization') + field('email', 'Email', 'email', required=True)
                + field('mobile', 'Mobile', 'tel', required=True)
                + field('primary_service', 'Primary Service', 'select', required=True, options=primary, attrs=' data-quote-switch')
@@ -1172,7 +1201,7 @@ def quote_page():
         'Photography': (field('shoot_type', 'Shoot Type', 'select', options=['Corporate', 'Product & Commercial', 'Portfolio & Headshots', 'Event & Conference', 'Healthcare', 'Other'])
                         + field('shoot_date', 'Shoot Date', 'date') + field('shoot_location', 'Shoot Location') + field('duration', 'Duration', placeholder='e.g. half day, 4 hours')
                         + field('days', 'Number of Days', 'number', attrs=' min="1"') + field('deliverables', 'Photography Deliverables', placeholder='e.g. 50 edited images, same-day selects')),
-        'Video Production': (field('video_category', 'Video Category', 'select', options=['Corporate Film', 'Advertising Film', 'TV / Documentary', 'Event Coverage / Highlights', 'Interview / Testimonial', 'Training / Educational', 'Reels / Short-Form', 'Video Editing Only', 'Other'])
+        'Video Production': (field('video_category', 'Video Category', 'select', options=['Corporate Film', 'Advertising Film', 'TV / Documentary', 'Event Coverage / Highlights', 'Interview / Testimonial', 'Training / Educational', 'Reels / Short-Form', 'Podcast (Video / Audio)', 'Video Editing Only', 'Other'])
                              + field('video_duration', 'Approximate Duration', placeholder='e.g. 2–3 minutes') + field('filming_dates', 'Filming Dates')
                              + field('script', 'Script Requirements', 'select', options=['We have a script', 'We need a script', 'Interview-based / unscripted', 'Not sure'])
                              + field('filming_locations', 'Locations') + field('editing', 'Editing Requirements', placeholder='Graphics, subtitles, versions…')
@@ -1200,7 +1229,7 @@ def quote_page():
              ('bi-file-earmark-text-fill', 'You receive a proposal', 'A clear scope, timeline and quote for your approval.')]
     body = '\n'.join([
         phero(eyebrow='Get a quote', title='Tell Us About Your <span class="serif grad-text">Project.</span>', sub='Every Great Project Begins With a Conversation.',
-              lead='Share your photography, video production, digital marketing, or event management requirements. Our team will review your brief and discuss the most suitable production or service approach for your project.',
+              lead='Share your event management, photography, video production, or digital marketing requirements. Our team will review your brief and discuss the most suitable production or service approach for your project.',
               crumbs=[('Get a Quote', None)], compact=True),
         f'''    <section class="section quote-sec">
       <div class="container-x">
@@ -1259,7 +1288,7 @@ PRIVACY = f'''
 <h2>Third-party content</h2>
 <p>Videos on this website are embedded from YouTube and load only when you choose to play them. YouTube&rsquo;s own privacy policy applies to those players.</p>
 <h2>Contact</h2>
-<p>{SITE['name']}, {SITE['location']}. Email: <a href="mailto:{SITE['email']}">{SITE['email']}</a>. Phone: <a href="tel:{SITE['phone1_tel']}">{SITE['phone1']}</a>.</p>
+<p>{SITE['name']}, {esc(SITE['address'])}. Email: <a href="mailto:{SITE['email']}">{SITE['email']}</a>. Phone: <a href="tel:{SITE['phone1_tel']}">{SITE['phone1']}</a>.</p>
 <p><em>We may update this policy from time to time. The latest version will always be available on this page.</em></p>'''
 
 TERMS = f'''
